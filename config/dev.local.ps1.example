@@ -1,0 +1,25 @@
+# Copy to config/dev.local.ps1 and edit for your machine.
+
+# GlassFish / Payara — folder containing bin\asadmin.bat
+$GlassFishHome = "C:\glassfish7\glassfish"
+$GlassFishDomain = "domain1"
+
+# JDK for GlassFish (use 17 or 21; not 25)
+$JavaHome = "C:\Program Files\Java\jdk-21"
+
+# WSO2 API Manager install directory
+$ApimHome = "C:\wso2am-4.3.0"
+
+$MemuraiService = "Memurai"
+$MongoService = "MongoDB"
+
+$AutoDeployWar = $true
+$OpenBrowser = $true
+
+$BackendHealthUrl = "http://localhost:8080/mc-seed-platform/api/v1/health"
+$GatewayHealthUrl = "http://localhost:8280/mcseed/1.0.0/health"
+$ViteUrl = "http://localhost:5173"
+$Wso2GatewayRoot = "http://localhost:8280/mcseed/1.0.0"
+
+# Seconds to wait for WSO2 on first start (default 900)
+$Wso2StartupTimeoutSec = 900

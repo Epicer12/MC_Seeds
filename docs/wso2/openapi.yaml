@@ -1,0 +1,324 @@
+openapi: 3.0.3
+info:
+  title: MC Seed Platform API
+  description: |
+    Constraint-based Minecraft seed search (1.17 and below).
+    Structures, biomes, chest loot validation, and async seed queries.
+  version: 1.0.0
+  contact:
+    name: MC Seed Platform
+
+servers:
+  - url: http://localhost:8280/mcseed/1.0.0
+    description: WSO2 Gateway (HTTP — local dev)
+  - url: https://localhost:8243/mcseed/1.0.0
+    description: WSO2 Gateway (HTTPS — local dev)
+  - url: http://localhost:8080/mc-seed-platform/api/v1
+    description: GlassFish backend (direct, bypass gateway)
+
+tags:
+  - name: Platform
+  - name: Seeds
+  - name: Loot
+
+paths:
+  /health:
+    get:
+      tags: [Platform]
+      summary: Health check
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /platform:
+    get:
+      tags: [Platform]
+      summary: Platform capabilities and structure lists
+      operationId: getPlatform
+      responses:
+        '200':
+          description: Platform metadata
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /seeds/query:
+    post:
+      tags: [Seeds]
+      summary: Submit async seed search job
+      description: |
+        Starts a background search. Poll `GET /seeds/query/{jobId}` for progress.
+        Apply a strict rate limit on this operation in WSO2 (recommended 10 req/min/IP).
+      operationId: submitSeedQuery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeedQueryRequest'
+      responses:
+        '202':
+          description: Job accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmitJobResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Job store unavailable (e.g. Redis down)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /seeds/query/{jobId}:
+    get:
+      tags: [Seeds]
+      summary: Poll seed search job status and results
+      operationId: getSeedQueryJob
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: q_a1b2c3d4e5f6
+      responses:
+        '200':
+          description: Job state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchJobResponse'
+        '404':
+          description: Job not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /loot/catalog:
+    get:
+      tags: [Loot]
+      summary: Loot table catalog for a structure
+      operationId: getLootCatalog
+      parameters:
+        - name: structure
+          in: query
+          required: true
+          schema:
+            type: string
+            example: desert_pyramid
+        - name: version
+          in: query
+          schema:
+            type: string
+            default: '1.17.1'
+      responses:
+        '200':
+          description: Structure loot catalog
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid structure or version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /loot/validate:
+    post:
+      tags: [Loot]
+      summary: Validate loot requirements against loot table constraints
+      operationId: validateLoot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LootValidateRequest'
+      responses:
+        '200':
+          description: Validation result with feasibility and chest preview
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /loot/preview:
+    get:
+      tags: [Loot]
+      summary: Preview chest contents for a seed and structure chunk
+      operationId: previewLoot
+      parameters:
+        - name: seed
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: structure
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: chunkX
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: chunkZ
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: version
+          in: query
+          schema:
+            type: string
+            default: '1.17.1'
+      responses:
+        '200':
+          description: Chest preview
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        scope:
+          type: string
+        defaultVersion:
+          type: string
+        infrastructure:
+          type: object
+          properties:
+            jobStore:
+              type: string
+            redis:
+              type: string
+            workerThreads:
+              type: integer
+
+    SeedQueryRequest:
+      type: object
+      required: [version, constraints, search]
+      properties:
+        version:
+          type: string
+          example: '1.17.1'
+        constraints:
+          type: object
+          properties:
+            operator:
+              type: string
+              enum: [AND]
+            clauses:
+              type: array
+              items:
+                type: object
+        search:
+          type: object
+          properties:
+            maxResults:
+              type: integer
+            maxSeedsToCheck:
+              type: integer
+            requireBiomeAndTerrain:
+              type: boolean
+
+    SubmitJobResponse:
+      type: object
+      properties:
+        jobId:
+          type: string
+        status:
+          type: string
+        pollUrl:
+          type: string
+        requestedVersion:
+          type: string
+        simulatedVersion:
+          type: string
+
+    SearchJobResponse:
+      type: object
+      properties:
+        jobId:
+          type: string
+        status:
+          type: string
+        requestedVersion:
+          type: string
+        simulatedVersion:
+          type: string
+        versionWarning:
+          type: string
+        progress:
+          type: object
+          properties:
+            seedsExamined:
+              type: integer
+        results:
+          type: array
+          items:
+            type: object
+        error:
+          type: string
+
+    LootValidateRequest:
+      type: object
+      required: [structure, items]
+      properties:
+        version:
+          type: string
+          default: '1.17.1'
+        structure:
+          type: string
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              item:
+                type: string
+              minCount:
+                type: integer
+              pool:
+                type: string

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MC Seed Platform</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+        code, pre { background: #f4f4f4; padding: 0.2rem 0.4rem; border-radius: 4px; }
+        pre { padding: 1rem; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Minecraft Seed Intelligence Platform</h1>
+    <p><strong>Scope:</strong> Minecraft 1.17 and below — structures, biomes, chest loot, block data.</p>
+
+    <h2>API (Jakarta REST)</h2>
+    <ul>
+        <li><code>GET /api/v1/health</code> — service health</li>
+        <li><code>GET /api/v1/platform</code> — scope and capabilities</li>
+        <li><code>POST /api/v1/seeds/query</code> — submit constraint search (async, in-memory jobs)</li>
+        <li><code>GET /api/v1/seeds/query/{jobId}</code> — poll job status and results</li>
+    </ul>
+
+    <h3>Example query</h3>
+    <pre>POST /api/v1/seeds/query
+Content-Type: application/json
+
+See docs/example-query.json in the project root.</pre>
+
+    <p>Deploy the WAR on Payara/GlassFish, then open
+       <code>/mc-seed-platform-1.0-SNAPSHOT/api/v1/health</code> (context path may vary).</p>
+</body>
+</html>

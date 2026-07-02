@@ -1,0 +1,35 @@
+# Local configuration
+config/dev.local.ps1
+.env
+.env.local
+frontend/.env.local
+
+# Dev runtime
+.dev/
+
+# Build outputs
+mc-seed-platform/target/
+frontend/dist/
+frontend/node_modules/
+release/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+nbproject/private/
+.gradle/
+build/
+dist/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Package artifacts
+*.war
+!mc-seed-platform/src/main/webapp/**

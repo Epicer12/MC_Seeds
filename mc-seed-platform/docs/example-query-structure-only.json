@@ -1,0 +1,18 @@
+{
+  "version": "1.17.1",
+  "constraints": {
+    "operator": "AND",
+    "clauses": [
+      {
+        "type": "structure_near_spawn",
+        "structure": "desert_pyramid",
+        "maxDistanceBlocks": 64
+      }
+    ]
+  },
+  "search": {
+    "maxResults": 5,
+    "maxSeedsToCheck": 100000,
+    "requireBiomeAndTerrain": true
+  }
+}

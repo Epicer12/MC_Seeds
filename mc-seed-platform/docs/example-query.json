@@ -1,0 +1,24 @@
+{
+  "version": "1.17.1",
+  "constraints": {
+    "operator": "AND",
+    "clauses": [
+      {
+        "type": "structure_loot_near_spawn",
+        "structure": "desert_pyramid",
+        "maxDistanceBlocks": 150,
+        "items": [
+          {
+            "item": "enchanted_golden_apple",
+            "minCount": 1
+          }
+        ]
+      }
+    ]
+  },
+  "search": {
+    "maxResults": 5,
+    "maxSeedsToCheck": 500000,
+    "requireBiomeAndTerrain": true
+  }
+}
